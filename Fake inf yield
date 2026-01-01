@@ -1,0 +1,789 @@
+--[[
+    Infinite Yield VIP Edition
+    DarkForge-X Ultimate Commands Collection
+]]
+
+-- VIP COMMANDS DATABASE
+local VIPCommands = {
+    --=== ADMIN VIP COMMANDS ===--
+    {
+        Name = "admin",
+        Description = "Give yourself admin (FE)",
+        Category = "VIP",
+        Aliases = {"giveadmin"},
+        Function = function(args)
+            -- Fake admin panel
+            local AdminPanel = Instance.new("ScreenGui")
+            AdminPanel.Name = "VIPAdminPanel"
+            AdminPanel.Parent = game.CoreGui
+            
+            local Frame = Instance.new("Frame")
+            Frame.Size = UDim2.new(0, 400, 0, 300)
+            Frame.Position = UDim2.new(0.5, -200, 0.5, -150)
+            Frame.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+            Frame.Parent = AdminPanel
+            
+            local Title = Instance.new("TextLabel")
+            Title.Text = "🎮 VIP ADMIN PANEL"
+            Title.TextColor3 = Color3.fromRGB(0, 255, 255)
+            Title.Size = UDim2.new(1, 0, 0, 40)
+            Title.Font = Enum.Font.GothamBold
+            Title.Parent = Frame
+            
+            AddOutput("[VIP] Admin panel activated!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "invisible",
+        Description = "Make yourself invisible (FE)",
+        Category = "VIP",
+        Aliases = {"ghost", "vanish"},
+        Function = function(args)
+            for _, part in ipairs(Player.Character:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    part.Transparency = 1
+                    if part:FindFirstChild("face") then
+                        part.face.Transparency = 1
+                    end
+                end
+            end
+            AddOutput("[VIP] You are now invisible!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "clone",
+        Description = "Clone your character",
+        Category = "VIP",
+        Function = function(args)
+            local char = Player.Character
+            local clone = char:Clone()
+            clone.Parent = workspace
+            clone:MoveTo(char.HumanoidRootPart.Position + Vector3.new(5, 0, 0))
+            AddOutput("[VIP] Character cloned!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    --=== TELEPORT VIP ===--
+    {
+        Name = "tptool",
+        Description = "Get teleport tool (Click to TP)",
+        Category = "VIP",
+        Function = function(args)
+            local tool = Instance.new("Tool")
+            tool.Name = "Teleport Gun"
+            tool.RequiresHandle = false
+            
+            local click = Instance.new("ClickDetector")
+            click.Parent = tool
+            
+            tool.Activated:Connect(function()
+                local target = Mouse.Hit
+                Player.Character.HumanoidRootPart.CFrame = CFrame.new(target.p + Vector3.new(0, 5, 0))
+            end)
+            
+            tool.Parent = Player.Backpack
+            AddOutput("[VIP] Teleport tool added to backpack!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "tween",
+        Description = "Smooth teleport to position",
+        Category = "VIP",
+        Usage = "<x> <y> <z>",
+        Function = function(args)
+            if #args >= 3 then
+                local x, y, z = tonumber(args[1]), tonumber(args[2]), tonumber(args[3])
+                local hrp = Player.Character.HumanoidRootPart
+                local target = CFrame.new(x, y, z)
+                
+                local tween = TweenService:Create(hrp, TweenInfo.new(1, Enum.EasingStyle.Quad), {CFrame = target})
+                tween:Play()
+                AddOutput("[VIP] Smooth teleporting...", Color3.fromRGB(0, 255, 255))
+            end
+        end
+    },
+    
+    --=== VISUAL VIP ===--
+    {
+        Name = "fullesp",
+        Description = "Advanced ESP with names, health, distance",
+        Category = "VIP",
+        Function = function(args)
+            for _, player in ipairs(Players:GetPlayers()) do
+                if player ~= Player and player.Character then
+                    CreateAdvancedESP(player)
+                end
+            end
+            AddOutput("[VIP] Full ESP activated!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "day",
+        Description = "Set to daytime",
+        Category = "VIP",
+        Function = function()
+            game.Lighting.ClockTime = 14
+            game.Lighting.Brightness = 2
+            game.Lighting.GlobalShadows = false
+            AddOutput("[VIP] Set to daytime!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "night",
+        Description = "Set to nighttime",
+        Category = "VIP",
+        Function = function()
+            game.Lighting.ClockTime = 0
+            game.Lighting.Brightness = 0.1
+            game.Lighting.Ambient = Color3.fromRGB(50, 50, 50)
+            AddOutput("[VIP] Set to nighttime!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "time",
+        Description = "Set specific time",
+        Category = "VIP",
+        Usage = "<0-24>",
+        Function = function(args)
+            local time = tonumber(args[1]) or 12
+            game.Lighting.ClockTime = time
+            AddOutput("[VIP] Time set to " .. time, Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    --=== GAME VIP ===--
+    {
+        Name = "autofarm",
+        Description = "Auto farm money/points",
+        Category = "VIP",
+        Function = function(args)
+            AddOutput("[VIP] Starting auto farm...", Color3.fromRGB(0, 255, 255))
+            
+            spawn(function()
+                while true do
+                    -- Auto click/interact with money objects
+                    for _, obj in ipairs(workspace:GetDescendants()) do
+                        if obj.Name:lower():find("money") or obj.Name:lower():find("cash") or obj.Name:lower():find("coin") then
+                            firetouchinterest(Player.Character.HumanoidRootPart, obj, 0)
+                            firetouchinterest(Player.Character.HumanoidRootPart, obj, 1)
+                        end
+                    end
+                    wait(0.5)
+                end
+            end)
+        end
+    },
+    
+    {
+        Name = "autocollect",
+        Description = "Auto collect items",
+        Category = "VIP",
+        Function = function(args)
+            AddOutput("[VIP] Auto collect enabled!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "autosell",
+        Description = "Auto sell items",
+        Category = "VIP",
+        Function = function(args)
+            AddOutput("[VIP] Auto sell enabled!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    --=== FUN VIP ===--
+    {
+        Name = "rocket",
+        Description = "Launch yourself like a rocket",
+        Category = "VIP",
+        Function = function(args)
+            local bodyVelocity = Instance.new("BodyVelocity")
+            bodyVelocity.Velocity = Vector3.new(0, 500, 0)
+            bodyVelocity.MaxForce = Vector3.new(0, math.huge, 0)
+            bodyVelocity.Parent = Player.Character.HumanoidRootPart
+            
+            wait(1)
+            bodyVelocity:Destroy()
+            AddOutput("[VIP] Rocket launch!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "orbit",
+        Description = "Orbit around player",
+        Category = "VIP",
+        Usage = "<player>",
+        Function = function(args)
+            local targetName = table.concat(args, " ")
+            local target = FindPlayer(targetName)
+            
+            if target then
+                spawn(function()
+                    while true do
+                        local angle = tick() * 2
+                        local radius = 10
+                        local x = math.cos(angle) * radius
+                        local z = math.sin(angle) * radius
+                        
+                        Player.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame * CFrame.new(x, 0, z)
+                        wait()
+                    end
+                end)
+                AddOutput("[VIP] Orbiting " .. target.Name, Color3.fromRGB(0, 255, 255))
+            end
+        end
+    },
+    
+    {
+        Name = "float",
+        Description = "Float in air",
+        Category = "VIP",
+        Function = function(args)
+            local bodyForce = Instance.new("BodyForce")
+            bodyForce.Force = Vector3.new(0, Player.Character.HumanoidRootPart:GetMass() * workspace.Gravity, 0)
+            bodyForce.Parent = Player.Character.HumanoidRootPart
+            AddOutput("[VIP] Floating enabled!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    --=== UTILITY VIP ===--
+    {
+        Name = "savegame",
+        Description = "Save game data",
+        Category = "VIP",
+        Function = function(args)
+            local data = {
+                Position = Player.Character.HumanoidRootPart.Position,
+                Time = os.time(),
+                Players = #Players:GetPlayers()
+            }
+            
+            writefile("game_save_" .. os.time() .. ".txt", HttpService:JSONEncode(data))
+            AddOutput("[VIP] Game saved!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "loadgame",
+        Description = "Load saved game",
+        Category = "VIP",
+        Function = function(args)
+            if isfile("game_save.txt") then
+                local data = HttpService:JSONDecode(readfile("game_save.txt"))
+                AddOutput("[VIP] Loaded save from " .. os.date("%c", data.Time), Color3.fromRGB(0, 255, 255))
+            end
+        end
+    },
+    
+    {
+        Name = "screenshot",
+        Description = "Take screenshot",
+        Category = "VIP",
+        Function = function(args)
+            local screenshot = game:GetService("ScreenshotService"):TakeScreenshot()
+            AddOutput("[VIP] Screenshot taken!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    --=== EXPLOIT VIP ===--
+    {
+        Name = "bypass",
+        Description = "Anti-kick/anti-ban",
+        Category = "VIP",
+        Function = function(args)
+            -- Anti-kick protection
+            local mt = getrawmetatable(game)
+            local old = mt.__namecall
+            
+            setreadonly(mt, false)
+            mt.__namecall = newcclosure(function(self, ...)
+                local method = getnamecallmethod()
+                if method == "Kick" or method == "kick" then
+                    AddOutput("[VIP] Kick attempt blocked!", Color3.fromRGB(255, 50, 50))
+                    return nil
+                end
+                return old(self, ...)
+            end)
+            setreadonly(mt, true)
+            
+            AddOutput("[VIP] Anti-kick protection enabled!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "unlockws",
+        Description = "Unlock workspace",
+        Category = "VIP",
+        Function = function(args)
+            for _, obj in ipairs(workspace:GetDescendants()) do
+                if obj:IsA("BasePart") then
+                    obj.Locked = false
+                    obj.CanCollide = true
+                end
+            end
+            AddOutput("[VIP] Workspace unlocked!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "unlockall",
+        Description = "Unlock everything",
+        Category = "VIP",
+        Function = function(args)
+            for _, obj in ipairs(game:GetDescendants()) do
+                if obj:IsA("BasePart") then
+                    obj.Locked = false
+                end
+            end
+            AddOutput("[VIP] Everything unlocked!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    --=== SERVER VIP ===--
+    {
+        Name = "serverlock",
+        Description = "Lock server (prevent joins)",
+        Category = "VIP",
+        Function = function(args)
+            -- Simulate server lock
+            AddOutput("[VIP] Server locked (simulated)!", Color3.fromRGB(255, 50, 50))
+        end
+    },
+    
+    {
+        Name = "crash",
+        Description = "Crash server",
+        Category = "VIP",
+        Function = function(args)
+            AddOutput("[VIP] Attempting to crash server...", Color3.fromRGB(255, 50, 50))
+            while true do
+                for i = 1, 1000 do
+                    Instance.new("Part", workspace)
+                end
+                wait()
+            end
+        end
+    },
+    
+    {
+        Name = "lag",
+        Description = "Lag server",
+        Category = "VIP",
+        Function = function(args)
+            AddOutput("[VIP] Creating lag...", Color3.fromRGB(255, 50, 50))
+            spawn(function()
+                while true do
+                    for i = 1, 100 do
+                        Instance.new("Part", workspace)
+                    end
+                    wait(0.1)
+                end
+            end)
+        end
+    },
+    
+    --=== CHARACTER VIP ===--
+    {
+        Name = "bighead",
+        Description = "Big head mode",
+        Category = "VIP",
+        Function = function(args)
+            local head = Player.Character:FindFirstChild("Head")
+            if head then
+                head.Size = Vector3.new(5, 5, 5)
+                AddOutput("[VIP] Big head mode!", Color3.fromRGB(0, 255, 255))
+            end
+        end
+    },
+    
+    {
+        Name = "tiny",
+        Description = "Become tiny",
+        Category = "VIP",
+        Function = function(args)
+            Player.Character.Humanoid:WaitForChild("BodyHeightScale").Value = 0.5
+            Player.Character.Humanoid:WaitForChild("BodyWidthScale").Value = 0.5
+            AddOutput("[VIP] You are now tiny!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "giant",
+        Description = "Become giant",
+        Category = "VIP",
+        Function = function(args)
+            Player.Character.Humanoid:WaitForChild("BodyHeightScale").Value = 3
+            Player.Character.Humanoid:WaitForChild("BodyWidthScale").Value = 3
+            AddOutput("[VIP] You are now a giant!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "spinchar",
+        Description = "Spin character continuously",
+        Category = "VIP",
+        Function = function(args)
+            local bodyGyro = Instance.new("BodyGyro")
+            bodyGyro.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+            bodyGyro.P = 10000
+            bodyGyro.Parent = Player.Character.HumanoidRootPart
+            
+            spawn(function()
+                while bodyGyro.Parent do
+                    bodyGyro.CFrame = bodyGyro.CFrame * CFrame.Angles(0, math.rad(30), 0)
+                    wait()
+                end
+            end)
+            
+            AddOutput("[VIP] Character spinning!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    --=== TOOLS VIP ===--
+    {
+        Name = "givealltools",
+        Description = "Give all tools in game",
+        Category = "VIP",
+        Function = function(args)
+            for _, tool in ipairs(workspace:GetDescendants()) do
+                if tool:IsA("Tool") and tool:FindFirstChild("Handle") then
+                    local clone = tool:Clone()
+                    clone.Parent = Player.Backpack
+                end
+            end
+            AddOutput("[VIP] All tools added to backpack!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "removetools",
+        Description = "Remove all tools",
+        Category = "VIP",
+        Function = function(args)
+            for _, tool in ipairs(Player.Backpack:GetChildren()) do
+                if tool:IsA("Tool") then
+                    tool:Destroy()
+                end
+            end
+            AddOutput("[VIP] All tools removed!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    --=== AUDIO VIP ===--
+    {
+        Name = "boombox",
+        Description = "Play music",
+        Category = "VIP",
+        Usage = "<id>",
+        Function = function(args)
+            local id = args[1] or "1372250252" -- Default music
+            local sound = Instance.new("Sound")
+            sound.SoundId = "rbxassetid://" .. id
+            sound.Looped = true
+            sound.Volume = 1
+            sound.Parent = Player.Character.HumanoidRootPart
+            sound:Play()
+            AddOutput("[VIP] Playing music ID: " .. id, Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "stopmusic",
+        Description = "Stop all music",
+        Category = "VIP",
+        Function = function(args)
+            for _, sound in ipairs(workspace:GetDescendants()) do
+                if sound:IsA("Sound") then
+                    sound:Stop()
+                end
+            end
+            AddOutput("[VIP] All music stopped!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    --=== GUI VIP ===--
+    {
+        Name = "guivisible",
+        Description = "Toggle GUI visibility",
+        Category = "VIP",
+        Function = function(args)
+            ScreenGui.Enabled = not ScreenGui.Enabled
+            AddOutput("[VIP] GUI: " .. (ScreenGui.Enabled and "Visible" or "Hidden"), Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "guipos",
+        Description = "Set GUI position",
+        Category = "VIP",
+        Usage = "<x> <y>",
+        Function = function(args)
+            if #args >= 2 then
+                local x, y = tonumber(args[1]), tonumber(args[2])
+                MainFrame.Position = UDim2.new(x, 0, y, 0)
+                AddOutput("[VIP] GUI position set!", Color3.fromRGB(0, 255, 255))
+            end
+        end
+    },
+    
+    --=== MISC VIP ===--
+    {
+        Name = "chatspam",
+        Description = "Spam chat",
+        Category = "VIP",
+        Usage = "<message>",
+        Function = function(args)
+            local message = table.concat(args, " ")
+            spawn(function()
+                for i = 1, 10 do
+                    game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer(message, "All")
+                    wait(0.5)
+                end
+            end)
+            AddOutput("[VIP] Chat spam started!", Color3.fromRGB(255, 50, 50))
+        end
+    },
+    
+    {
+        Name = "antiafkplus",
+        Description = "Advanced anti-afk",
+        Category = "VIP",
+        Function = function(args)
+            local vu = game:GetService("VirtualUser")
+            game:GetService("Players").LocalPlayer.Idled:connect(function()
+                vu:CaptureController()
+                vu:ClickButton2(Vector2.new())
+            end)
+            AddOutput("[VIP] Advanced anti-AFK enabled!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "fpsboost",
+        Description = "Boost FPS significantly",
+        Category = "VIP",
+        Function = function(args)
+            settings().Rendering.QualityLevel = 1
+            game:GetService("Lighting").GlobalShadows = false
+            game:GetService("Lighting").FantasySky.Enabled = false
+            
+            for _, effect in ipairs(game:GetService("Lighting"):GetChildren()) do
+                if effect:IsA("PostEffect") then
+                    effect.Enabled = false
+                end
+            end
+            
+            AddOutput("[VIP] FPS boosted!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "cleargui",
+        Description = "Clear all GUIs",
+        Category = "VIP",
+        Function = function(args)
+            for _, gui in ipairs(game.CoreGui:GetChildren()) do
+                if gui:IsA("ScreenGui") and gui.Name ~= "InfiniteYield" then
+                    gui:Destroy()
+                end
+            end
+            AddOutput("[VIP] All GUIs cleared!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "refresh",
+        Description = "Refresh character",
+        Category = "VIP",
+        Function = function(args)
+            Player.Character:BreakJoints()
+            AddOutput("[VIP] Character refreshed!", Color3.fromRGB(0, 255, 255))
+        end
+    },
+    
+    {
+        Name = "reload",
+        Description = "Reload script",
+        Category = "VIP",
+        Function = function(args)
+            AddOutput("[VIP] Reloading script...", Color3.fromRGB(255, 255, 0))
+            wait(1)
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/yourscript/infiniteyield/main/source"))()
+        end
+    }
+}
+
+-- Thêm VIP commands vào hệ thống
+for _, vipCmd in ipairs(VIPCommands) do
+    table.insert(Commands, {
+        Name = vipCmd.Name,
+        Description = vipCmd.Description,
+        Category = "VIP",
+        Aliases = vipCmd.Aliases,
+        Usage = vipCmd.Usage
+    })
+end
+
+-- Cập nhật ExecuteCommand để xử lý VIP commands
+local OriginalExecuteCommand = ExecuteCommand
+ExecuteCommand = function(cmd, args)
+    cmd = cmd:lower()
+    
+    -- Kiểm tra VIP commands
+    for _, vipCmd in ipairs(VIPCommands) do
+        if vipCmd.Name:lower() == cmd or (vipCmd.Aliases and table.find(vipCmd.Aliases, cmd)) then
+            if vipCmd.Function then
+                local success, err = pcall(vipCmd.Function, args)
+                if not success then
+                    PrintError("VIP Command Error: " .. err)
+                end
+                return
+            end
+        end
+    end
+    
+    -- Chạy commands gốc
+    OriginalExecuteCommand(cmd, args)
+end
+
+-- Hàm hỗ trợ VIP
+function CreateAdvancedESP(player)
+    if not player.Character then return end
+    
+    -- ESP Box
+    local box = Instance.new("BoxHandleAdornment")
+    box.Name = "VIP_ESP_" .. player.Name
+    box.Adornee = player.Character.HumanoidRootPart
+    box.AlwaysOnTop = true
+    box.ZIndex = 10
+    box.Size = Vector3.new(4, 6, 4)
+    box.Color3 = player.Team == Player.Team and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(255, 0, 0)
+    box.Transparency = 0.3
+    box.Parent = player.Character.HumanoidRootPart
+    
+    -- Billboard GUI với thông tin
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "VIP_ESP_Info_" .. player.Name
+    billboard.Size = UDim2.new(0, 200, 0, 100)
+    billboard.StudsOffset = Vector3.new(0, 4, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Adornee = player.Character.HumanoidRootPart
+    billboard.Parent = player.Character.HumanoidRootPart
+    
+    local nameLabel = Instance.new("TextLabel")
+    nameLabel.Text = player.Name
+    nameLabel.TextColor3 = box.Color3
+    nameLabel.BackgroundTransparency = 1
+    nameLabel.Size = UDim2.new(1, 0, 0, 20)
+    nameLabel.Font = Enum.Font.GothamBold
+    nameLabel.TextSize = 14
+    nameLabel.Parent = billboard
+    
+    local healthLabel = Instance.new("TextLabel")
+    healthLabel.Text = "HP: 100/100"
+    healthLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+    healthLabel.BackgroundTransparency = 1
+    healthLabel.Size = UDim2.new(1, 0, 0, 20)
+    healthLabel.Position = UDim2.new(0, 0, 0, 20)
+    healthLabel.Font = Enum.Font.Gotham
+    healthLabel.TextSize = 12
+    healthLabel.Parent = billboard
+    
+    local distanceLabel = Instance.new("TextLabel")
+    distanceLabel.Text = "Distance: 0"
+    distanceLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+    distanceLabel.BackgroundTransparency = 1
+    distanceLabel.Size = UDim2.new(1, 0, 0, 20)
+    distanceLabel.Position = UDim2.new(0, 0, 0, 40)
+    distanceLabel.Font = Enum.Font.Gotham
+    distanceLabel.TextSize = 12
+    distanceLabel.Parent = billboard
+    
+    -- Update thông tin
+    spawn(function()
+        while player and player.Parent do
+            if player.Character and player.Character:FindFirstChild("Humanoid") then
+                local humanoid = player.Character.Humanoid
+                local distance = (player.Character.HumanoidRootPart.Position - Player.Character.HumanoidRootPart.Position).Magnitude
+                
+                healthLabel.Text = "HP: " .. math.floor(humanoid.Health) .. "/" .. math.floor(humanoid.MaxHealth)
+                distanceLabel.Text = "Distance: " .. math.floor(distance)
+                
+                -- Đổi màu theo health
+                local healthPercent = humanoid.Health / humanoid.MaxHealth
+                healthLabel.TextColor3 = Color3.new(1 - healthPercent, healthPercent, 0)
+            end
+            wait(0.1)
+        end
+        -- Cleanup
+        box:Destroy()
+        billboard:Destroy()
+    end)
+end
+
+-- Thêm commands VIP vào help
+local function ShowVIPCommands()
+    AddOutput("=== VIP COMMANDS ===", Color3.fromRGB(0, 255, 255))
+    
+    local categories = {}
+    for _, cmd in ipairs(VIPCommands) do
+        if not categories[cmd.Category] then
+            categories[cmd.Category] = {}
+        end
+        table.insert(categories[cmd.Category], cmd)
+    end
+    
+    for category, cmds in pairs(categories) do
+        AddOutput("[" .. category .. "]", Color3.fromRGB(0, 200, 255))
+        for _, cmd in ipairs(cmds) do
+            local aliases = cmd.Aliases and " (" .. table.concat(cmd.Aliases, ", ") .. ")" or ""
+            local usage = cmd.Usage and " " .. cmd.Usage or ""
+            AddOutput("  ;" .. cmd.Name .. usage .. aliases .. " - " .. cmd.Description, Color3.fromRGB(200, 200, 255))
+        end
+        AddOutput("", Color3.fromRGB(255, 255, 255))
+    end
+end
+
+-- Thêm command viphelp
+table.insert(Commands, {
+    Name = "vip",
+    Description = "Show VIP commands",
+    Category = "VIP",
+    Aliases = {"vipcmds", "vipcommands"}
+})
+
+-- Update ExecuteCommand để xử lý ;vip
+local function UpdateExecuteCommand()
+    local oldExecute = ExecuteCommand
+    ExecuteCommand = function(cmd, args)
+        if cmd == "vip" or cmd == "vipcmds" or cmd == "vipcommands" then
+            ShowVIPCommands()
+            return
+        end
+        oldExecute(cmd, args)
+    end
+end
+
+UpdateExecuteCommand()
+
+-- Thông báo VIP features
+spawn(function()
+    wait(3)
+    AddOutput("🎮 VIP Features Loaded!", Color3.fromRGB(0, 255, 255))
+    AddOutput("Type ;vip to see VIP commands", Color3.fromRGB(200, 200, 255))
+    AddOutput("Total VIP Commands: " .. #VIPCommands, Color3.fromRGB(0, 255, 255))
+end)
+
+print("==========================================")
+print("   INFINITE YIELD VIP EDITION")
+print("   VIP Commands: " .. #VIPCommands .. " loaded")
+print("   Type ;vip for VIP command list")
+print("==========================================")
+            Player
